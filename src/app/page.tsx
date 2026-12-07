@@ -1,16 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-  useJiraStore,
-  IssueCategory,
-  IssueStatus,
-  FilterCategory,
-  JiraTask,
-} from "@/store/useJiraStore";
+import { useJiraStore, IssueCategory, IssueStatus, FilterCategory } from "@/store/useJiraStore";
+import { JiraTask } from "@/lib/mockDB";
 import EditTaskModal from "../components/EditTaskModal";
 import LoginScreen from "@/components/login";
-
+import Link from "next/link";
 
 
 const COLUMNS: { id: IssueStatus; title: string; accent: string }[] = [
@@ -44,9 +39,13 @@ const logout = useJiraStore((state) => state.logout);
   const moveTask = useJiraStore((state) => state.moveTask);
   const deleteTask = useJiraStore((state) => state.deleteTask);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+// Inside JiraBoardPage():
+const fetchTasks = useJiraStore((state) => state.fetchTasks);
+
+useEffect(() => {
+  setMounted(true);
+  fetchTasks(); // Loads initial tasks from GET /api/issues
+}, [fetchTasks]);
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -205,7 +204,13 @@ const logout = useJiraStore((state) => state.logout);
 
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-mono font-medium text-slate-400">
-                          {task.key}
+                          {<Link
+  href={`/issues/${task.key}`}
+  onClick={(e) => e.stopPropagation()}
+  className="font-mono font-medium text-blue-600 hover:underline"
+>
+  {task.key}
+</Link>}
                         </span>
                         <span
                           className={`px-2.5 py-0.5 rounded-full font-semibold ${
