@@ -1,36 +1,139 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jira Sprint Board — Full-Stack Task & Workflow Tracker
 
-## Getting Started
+A modern, full-stack **Jira-inspired Kanban & Backlog management application** built with **Next.js (App Router)**, **React**, **TypeScript**, **Zustand**, **Tailwind CSS**, and **Playwright E2E testing**.
 
-First, run the development server:
+🔗 **Live Demo:** [https://turbovercel.vercel.app](https://turbovercel.vercel.app)  
+🔑 **Demo Credentials:** `priya@example.com` / `Password123!`
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## ✨ Key Features
+
+- **Interactive Drag-and-Drop Kanban Board:** Move issues seamlessly across **To Do**, **In Progress**, and **Done** columns using native HTML5 drag-and-drop.
+- **Category Filtering & Live Search:** Filter sprint cards by technical domain (`Frontend`, `DevOps`, `Cloud`).
+- **Click-to-Edit Issue Modal:** Update issue titles, acceptance criteria descriptions, categories, and workflow statuses in real time.
+- **Multi-Page App Router Navigation:**
+  - `/` — Interactive Kanban Sprint Board
+  - `/backlog` — Tabular project backlog view
+  - `/issues/[key]` — Dynamic issue detail page wrapped in `<Suspense>`
+- **RESTful Next.js Route Handlers:** Full CRUD operations (`GET`, `POST`, `PATCH`, `DELETE`) exposed via `/api/issues` and `/api/issues/[id]`.
+- **Authentication Gate & Session Persistence:** Protected workspace login screen with Zustand `persist` session state and automatic reporter attribution.
+- **End-to-End Automated Testing:** Full Playwright test suite covering authentication, drag-and-drop workflows, modal edits, routing, and API endpoints.
+
+---
+
+## 🏗️ System Architecture
+
+The application follows a **decoupled client-server architecture** inside the Next.js App Router. UI components remain completely agnostic of the data layer by communicating exclusively through a centralized **Zustand store**, which synchronizes state with RESTful Next.js Route Handlers.
+
+```mermaid
+flowchart TD
+    User([User / Browser]) --> AuthGate{Authenticated?}
+    AuthGate -- No --> Login[LoginScreen Component]
+    Login -- Validates Credentials --> Store
+    AuthGate -- Yes --> Router[Next.js App Router]
+
+    subgraph Frontend [Presentation & State Layer]
+        Router --> Board["/ (Kanban Drag & Drop Board)"]
+        Router --> Backlog["/backlog (Tabular View)"]
+        Router --> Detail["/issues/[key] (Dynamic Detail View)"]
+        Board --> Modal[EditTaskModal]
+        Board & Backlog & Detail <--> Store[(Zustand Store + Persist)]
+    end
+
+    subgraph Backend [Next.js Server Route Handlers]
+        Store <-- "GET / POST / PATCH / DELETE" --> API["/api/issues & /api/issues/[id]"]
+        API <--> DataStore[(In-Memory / Server Data Layer)]
+    end
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📂 Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── issues/
+│   │   │       ├── route.ts              # GET all issues, POST new issue
+│   │   │       └── [id]/
+│   │   │           └── route.ts          # PATCH update/move issue, DELETE issue
+│   │   ├── backlog/
+│   │   │   └── page.tsx                  # Backlog table view
+│   │   ├── issues/
+│   │   │   └── [key]/
+│   │   │       └── page.tsx              # Dynamic issue detail route (with Suspense)
+│   │   ├── layout.tsx                    # Shared top navigation layout
+│   │   └── page.tsx                      # Main Kanban drag-and-drop board
+│   ├── components/
+│   │   ├── EditTaskModal.tsx             # Modal for editing issue details
+│   │   └── LoginScreen.tsx               # Authentication gate UI
+│   ├── lib/
+│   │   └── mockDb.ts                     # Shared TypeScript models & server data store
+│   └── store/
+│       └── useJiraStore.ts               # Centralized Zustand state & API client actions
+├── tests/
+│   └── jira-board.spec.ts                # Playwright E2E & API integration tests
+├── playwright.config.ts                  # Playwright configuration & webServer setup
+└── README.md
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 🛠️ Tech Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Next.js (App Router) & React |
+| **Language** | TypeScript |
+| **State Management** | Zustand (with `persist` middleware) |
+| **Styling** | Tailwind CSS |
+| **Backend API** | Next.js Route Handlers (`GET`, `POST`, `PATCH`, `DELETE`) |
+| **E2E Testing** | Playwright (`@playwright/test`) |
+| **Deployment** | Vercel (CI/CD via GitHub) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🚀 Getting Started Locally
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 1. Clone the Repository
+```bash
+git clone https://github.com/priya87ravi/turbovercel.git
+cd turbovercel
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. Install Dependencies
+```bash
+npm install
+```
+
+### 3. Run the Development Server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser and sign in with:
+- **Email:** `priya@example.com`
+- **Password:** `Password123!`
+
+---
+
+## 🧪 Running Automated Tests
+
+This project includes end-to-end browser and API tests powered by **Playwright**:
+
+```bash
+# Run all E2E tests headlessly
+npx playwright test
+
+# Open Playwright's interactive visual UI debugger
+npx playwright test --ui
+```
+
+---
+
+## 🔮 Planned Roadmap
+
+- [ ] Persist issues to **PostgreSQL** using **Prisma ORM**
+- [ ] Add **GitHub Actions CI/CD** pipeline to automate Playwright runs on pull requests
+- [ ] Integrate **AI Sprint Assistant** to auto-generate acceptance criteria from issue titles
