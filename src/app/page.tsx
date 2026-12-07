@@ -205,12 +205,12 @@ useEffect(() => {
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-mono font-medium text-slate-400">
                           {<Link
-  href={`/issues/${task.key}`}
-  onClick={(e) => e.stopPropagation()}
-  className="font-mono font-medium text-blue-600 hover:underline"
->
-  {task.key}
-</Link>}
+      href={`/issues/${task.key}`}
+      onClick={(e) => e.stopPropagation()}
+      className="font-mono font-medium text-blue-600 hover:underline"
+    >
+      {task.key}
+    </Link>}
                         </span>
                         <span
                           className={`px-2.5 py-0.5 rounded-full font-semibold ${
