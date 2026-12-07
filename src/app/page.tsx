@@ -9,6 +9,9 @@ import {
   JiraTask,
 } from "@/store/useJiraStore";
 import EditTaskModal from "../components/EditTaskModal";
+import LoginScreen from "@/components/login";
+
+
 
 const COLUMNS: { id: IssueStatus; title: string; accent: string }[] = [
   { id: "TODO", title: "To Do", accent: "border-t-slate-400" },
@@ -25,6 +28,8 @@ const CATEGORY_COLORS: Record<IssueCategory, string> = {
 };
 
 export default function JiraBoardPage() {
+  const user = useJiraStore((state) => state.user);
+const logout = useJiraStore((state) => state.logout);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<IssueCategory>("Frontend");
   const [draggedOverCol, setDraggedOverCol] = useState<IssueStatus | null>(null);
@@ -72,12 +77,28 @@ export default function JiraBoardPage() {
       : tasks.filter((t) => t.category === selectedCategory);
 
   if (!mounted) return null;
+  if (!user) {
+  return <LoginScreen />;
+}
 
   return (
     <main className="min-h-screen bg-slate-100 py-10 px-4">
       <div className="max-w-5xl mx-auto">
         <div className="bg-white rounded-2xl shadow-sm p-6 border border-slate-200 mb-8">
-          <h1 className="text-2xl font-bold text-slate-800">Jira Sprint Board</h1>
+          <div className="flex items-center justify-between mb-5">
+  <div>
+    <h1 className="text-2xl font-bold text-slate-800">Jira Sprint Board</h1>
+    <p className="text-sm text-slate-500">
+      Logged in as <span className="font-semibold text-slate-700">{user.name}</span> ({user.role})
+    </p>
+  </div>
+  <button
+    onClick={logout}
+    className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-red-50 hover:text-red-600 rounded-lg transition cursor-pointer"
+  >
+    Sign Out
+  </button>
+</div>
           <p className="text-sm text-slate-500 mb-5">
             Drag cards across columns, filter by category, or click any card to edit
           </p>
